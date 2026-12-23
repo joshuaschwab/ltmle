@@ -129,8 +129,12 @@ test_that("cvControl requires correct names and makes a difference", {
   A <- rbinom(n, 1, plogis(W))
   Y <- rbinom(n, 1, plogis(W + A))
   data <- data.frame(W, A, Y)
-  expect_error(ltmle(data, Anodes="A", Ynodes="Y", abar=1, estimate.time = FALSE, SL.library = "default", SL.cvControl = 5), "SL.cvControl must be a list")
-  expect_error(ltmle(data, Anodes="A", Ynodes="Y", abar=1, estimate.time = FALSE, SL.library = "default", SL.cvControl = list(validRows = 1)), "The valid names for SL.cvControl are V, stratifyCV, shuffle. validRows is not currently supported.")
+  expect_error(ltmle(data, Anodes="A", Ynodes="Y", abar=1, estimate.time = FALSE, SL.cvControl = 5), "SL.cvControl must be a list")
+  expect_error(ltmle(data, Anodes="A", Ynodes="Y", abar=1, estimate.time = FALSE, SL.cvControl = list(validRows = 1)), "The valid names for SL.cvControl are V, stratifyCV, shuffle. validRows is not currently supported.")
+  if (!requireNamespace("SuperLearner", quietly = TRUE)) {
+    expect_error(ltmle(data, Anodes="A", Ynodes="Y", abar=1, estimate.time = FALSE, SL.library = "default"), "SuperLearner package is required if SL.library is not NULL or 'glm'")
+  }
+  skip_if_not_installed("SuperLearner")
   r1 <- ltmle(data, Anodes="A", Ynodes="Y", abar=1, estimate.time = FALSE, SL.library = c("SL.step", "SL.glm", "SL.mean", "SL.lm"))
   r2 <- ltmle(data, Anodes="A", Ynodes="Y", abar=1, estimate.time = FALSE, SL.library = c("SL.step", "SL.glm", "SL.mean", "SL.lm"), SL.cvControl = list(V = 5, shuffle = F, stratifyCV = T))
   expect_gt(abs(r1$estimates["tmle"] - r2$estimates["tmle"]), 0.001)
