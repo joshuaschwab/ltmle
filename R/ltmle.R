@@ -2175,7 +2175,7 @@ CheckInputs <- function(data, nodes, survivalOutcome, Qform, gform, gbounds, Yra
   stopifnot(length(dim(regimes)) == 3)
   num.regimes <- dim(regimes)[3]
   if (!is.glm(GetLibrary(SL.library, "Q")) || !is.glm(GetLibrary(SL.library, "g"))) {
-    if (!requireNamespace("SuperLearner")) stop("SuperLearner package is required if SL.library is not NULL or 'glm'")
+    if (!requireNamespace("SuperLearner", quietly = TRUE)) stop("SuperLearner package is required if SL.library is not NULL or 'glm'")
   }
   if (!is.list(SL.cvControl)) {
     stop("SL.cvControl must be a list")
